@@ -1,0 +1,91 @@
+{
+  "dataset_stats": {
+    "kg_entities": 48,
+    "kg_relations": 52,
+    "total_qa": 40,
+    "hop_1": 8,
+    "hop_2": 12,
+    "hop_3": 10,
+    "low_resource": 6,
+    "hallucination_trap": 10
+  },
+  "summary": {
+    "direct_baseline": {
+      "label": "无图谱直答基线",
+      "entity_recall": 0.0,
+      "keyword_accuracy": 0.0361,
+      "composite_f1": 0.0,
+      "hallucination_rate": 1.0,
+      "hallucination_interception": 0.0,
+      "low_resource_recall": 0.0,
+      "avg_latency_ms": 0.26
+    },
+    "basic_rag": {
+      "label": "Basic RAG (BM25)",
+      "entity_recall": 0.8556,
+      "keyword_accuracy": 0.7167,
+      "composite_f1": 0.78,
+      "hallucination_rate": 1.0,
+      "hallucination_interception": 0.0,
+      "low_resource_recall": 0.8333,
+      "avg_latency_ms": 0.85
+    },
+    "astar_only": {
+      "label": "仅 A* 路径搜索",
+      "entity_recall": 0.8444,
+      "keyword_accuracy": 0.6667,
+      "composite_f1": 0.7451,
+      "hallucination_rate": 1.0,
+      "hallucination_interception": 0.0,
+      "low_resource_recall": 1.0,
+      "avg_latency_ms": 0.73
+    },
+    "mcts_only": {
+      "label": "仅 MCTS 探索",
+      "entity_recall": 0.9333,
+      "keyword_accuracy": 0.8361,
+      "composite_f1": 0.882,
+      "hallucination_rate": 1.0,
+      "hallucination_interception": 0.0,
+      "low_resource_recall": 1.0,
+      "avg_latency_ms": 2.45
+    },
+    "hybrid_calibrated": {
+      "label": "本文方法 (混合+校准)",
+      "entity_recall": 0.9667,
+      "keyword_accuracy": 0.925,
+      "composite_f1": 0.9454,
+      "hallucination_rate": 0.0,
+      "hallucination_interception": 1.0,
+      "low_resource_recall": 1.0,
+      "avg_latency_ms": 3.77
+    }
+  },
+  "hop_breakdown": {
+    "direct_baseline": {
+      "1-hop": 0.0,
+      "2-hop": 0.0,
+      "3-hop": 0.0
+    },
+    "basic_rag": {
+      "1-hop": 1.0,
+      "2-hop": 0.8333,
+      "3-hop": 0.7667
+    },
+    "astar_only": {
+      "1-hop": 1.0,
+      "2-hop": 0.8333,
+      "3-hop": 0.7333
+    },
+    "mcts_only": {
+      "1-hop": 1.0,
+      "2-hop": 0.9167,
+      "3-hop": 0.9
+    },
+    "hybrid_calibrated": {
+      "1-hop": 1.0,
+      "2-hop": 1.0,
+      "3-hop": 0.9
+    }
+  }
+}

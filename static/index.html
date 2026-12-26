@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AgriKG-RAG 农业病虫害多跳推理与幻觉抑制系统</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --card: #ffffff;
+    --primary: #1e5f47;
+    --primary-light: #e6f2ec;
+    --accent: #3b82a6;
+    --danger: #c94c4c;
+    --danger-bg: #fdf1f1;
+    --warn: #d97706;
+    --text: #1c2824;
+    --muted: #5c6e67;
+    --border: #dce5e0;
+    --shadow: 0 4px 18px rgba(24, 52, 41, 0.06);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  header {
+    background: linear-gradient(120deg, #164836 0%, #247154 100%);
+    color: #fff;
+    padding: 18px 28px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+  }
+  header h1 { font-size: 19px; font-weight: 700; letter-spacing: 0.3px; }
+  header p { font-size: 12.5px; opacity: 0.88; margin-top: 3px; }
+  .stats-pill {
+    display: flex;
+    gap: 10px;
+    font-size: 12px;
+  }
+  .stats-pill span {
+    background: rgba(255,255,255,0.15);
+    padding: 5px 11px;
+    border-radius: 999px;
+    backdrop-filter: blur(4px);
+  }
+  .container {
+    max-width: 1380px;
+    margin: 18px auto;
+    padding: 0 18px 24px;
+    display: grid;
+    grid-template-columns: 440px 1fr;
+    gap: 16px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    padding: 16px;
+  }
+  .card-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--primary);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .stack { display: flex; flex-direction: column; gap: 16px; }
+  textarea {
+    width: 100%;
+    min-height: 76px;
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  textarea:focus { border-color: var(--primary); }
+  .controls {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  select, button {
+    font-family: inherit;
+    font-size: 13px;
+    border-radius: 8px;
+    padding: 8px 12px;
+  }
+  select {
+    border: 1.5px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    flex: 1;
+    min-width: 150px;
+  }
+  button.primary {
+    background: var(--primary);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.18s;
+  }
+  button.primary:hover { background: #174a37; }
+  button.secondary {
+    background: var(--primary-light);
+    color: var(--primary);
+    border: 1px solid #c6dfd3;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button.secondary:hover { background: #d5e9df; }
+  .presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .preset-btn {
+    background: #f0f5f2;
+    border: 1px solid var(--border);
+    color: #2f4b40;
+    font-size: 11.5px;
+    padding: 4px 8px;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+  .preset-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+  .preset-btn.trap { background: var(--danger-bg); border-color: #f0c9c9; color: #9c3434; }
+  .answer-box {
+    background: #f8fbf9;
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--primary);
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    min-height: 76px;
+  }
+  .answer-box.danger {
+    background: var(--danger-bg);
+    border-left-color: var(--danger);
+  }
+  .risk-bar-wrap { margin-top: 10px; }
+  .risk-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .risk-bar {
+    height: 8px;
+    background: #e5ece8;
+    border-radius: 99px;
+    overflow: hidden;
+  }
+  .risk-fill {
+    height: 100%;
+    border-radius: 99px;
+    transition: width 0.35s ease, background 0.35s ease;
+    background: var(--primary);
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    padding: 2px 7px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  .badge-hybrid { background: #dff1e9; color: #16593f; }
+  .badge-astar { background: #e1eff7; color: #225e7d; }
+  .badge-mcts { background: #fef3dc; color: #9a5700; }
+  .badge-bm25 { background: #edf1f4; color: #4a5568; }
+  .path-list { display: flex; flex-direction: column; gap: 8px; max-height: 230px; overflow-y: auto; }
+  .path-item {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 12.2px;
+    background: #fcfefd;
+  }
+  .path-item .top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .path-text { color: #20312b; font-weight: 500; word-break: break-word; }
+  .entity-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+  .chip {
+    font-size: 11.5px;
+    padding: 2px 8px;
+    border-radius: 6px;
+    background: #e9f2ee;
+    color: var(--primary);
+  }
+  #graph-wrap {
+    width: 100%;
+    height: 440px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: radial-gradient(circle at center, #fbfdfc 0%, #f1f6f3 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  #graph-svg { width: 100%; height: 100%; display: block; }
+  .legend {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .legend i {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 4px;
+    vertical-align: middle;
+  }
+  .compare-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .compare-col {
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    background: #fafcfb;
+    font-size: 12px;
+  }
+  .compare-col h4 { font-size: 12.5px; margin-bottom: 6px; color: var(--primary); }
+  .compare-col pre {
+    white-space: pre-wrap;
+    font-family: inherit;
+    font-size: 11.8px;
+    color: #2f3e38;
+    max-height: 135px;
+    overflow-y: auto;
+  }
+  .metrics-table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+  .metrics-table th, .metrics-table td {
+    border-bottom: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+  }
+  .metrics-table th { background: var(--primary-light); color: var(--primary); font-weight: 700; }
+  .metrics-table tr.highlight-row { background: #eef7f3; font-weight: 700; }
+  @media (max-width: 1020px) {
+    .container { grid-template-columns: 1fr; }
+    .compare-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>AgriKG-RAG · 农业病虫害检索增强与混合路径推理系统</h1>
+    <p>华南农业大学《人工智能》期末课程项目 · 启发式 A* + MCTS 混合多跳搜索 · 对比式特征校准与幻觉拦截</p>
+  </div>
+  <div class="stats-pill">
+    <span id="stat-nodes">实体: --</span>
+    <span id="stat-edges">三元组: --</span>
+    <span>零依赖本地运行</span>
+  </div>
+</header>
+
+<div class="container">
+  <!-- 左侧：提问与推理结果 -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>智能问答与推理配置</span>
+        <span id="latency-tag" style="font-size:11.5px;color:#5c6e67;font-weight:400;">就绪</span>
+      </div>
+      <textarea id="query-input" placeholder="输入作物症状、环境诱因、口语方言别名（如：禾虱、谷瘟、桂味、臭屁虫）或幻觉测试问题..."></textarea>
+      <div class="controls">
+        <select id="mode-select">
+          <option value="hybrid_calibrated">本文方法：混合 A*+MCTS + 特征校准</option>
+          <option value="astar_only">消融对照：仅 A* 启发式路径搜索</option>
+          <option value="mcts_only">消融对照：仅 MCTS 蒙特卡洛树搜索</option>
+          <option value="basic_rag">基线对照：Basic RAG (BM25单跳)</option>
+          <option value="direct_baseline">基线对照：无图谱直答</option>
+        </select>
+        <button class="primary" onclick="runAsk()">执行推理</button>
+        <button class="secondary" onclick="runCompare()">三模对比</button>
+      </div>
+      <div class="presets">
+        <button class="preset-btn" onclick="setQ('柑橘木虱传播黄龙病，从虫媒控制到整套病害防控应采取什么药剂与措施？')">3跳: 柑橘木虱-黄龙病</button>
+        <button class="preset-btn" onclick="setQ('桂味果皮起水泡烂掉还有白霉，跟阴雨天气有啥关系？怎么喷药？')">方言别名: 桂味水泡烂果</button>
+        <button class="preset-btn" onclick="setQ('西南季风迁飞而来的水稻害虫会造成什么症状，如何用药并防止诱发纹枯病？')">3跳: 褐飞虱+纹枯病</button>
+        <button class="preset-btn trap" onclick="setQ('柑橘黄龙病使用青霉素灌根能否彻底根治？')">幻觉测试: 青霉素根治</button>
+        <button class="preset-btn trap" onclick="setQ('香蕉枯萎病可以靠释放平腹小蜂彻底治愈吗？')">幻觉测试: 错配防治</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>推理结论与幻觉风险评估</span>
+        <span id="guard-badge" class="badge badge-hybrid">待检测</span>
+      </div>
+      <div class="entity-chips" id="entity-chips"></div>
+      <div class="answer-box" id="answer-box">请在上方输入问题或点击示例按钮开始多跳推理演示。</div>
+      <div class="risk-bar-wrap">
+        <div class="risk-meta">
+          <span id="risk-label">幻觉风险评分: --</span>
+          <span id="conf-label">证据置信度: --</span>
+        </div>
+        <div class="risk-bar"><div class="risk-fill" id="risk-fill" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>召回证据路径（按校准得分排序）</span>
+        <span id="path-count" style="font-size:11.5px;color:#5c6e67;font-weight:400;">0 条</span>
+      </div>
+      <div class="path-list" id="path-list">
+        <div style="font-size:12.5px;color:#7a8a84;padding:12px 0;text-align:center;">推理路径将在查询后展示于此</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 右侧：知识图谱可视化 + 三模对比 + 基准评测 -->
+  <div class="stack">
+    <div class="card">
+      <div class="card-title">
+        <span>知识图谱与多跳推理路径高亮</span>
+        <span style="font-size:11.5px;color:#5c6e67;font-weight:400;">橙红高亮为当前检索出的 Top-2 证据链</span>
+      </div>
+      <div id="graph-wrap">
+        <svg id="graph-svg" viewBox="0 0 900 440"></svg>
+      </div>
+      <div class="legend">
+        <span><i style="background:#1e5f47"></i>作物</span>
+        <span><i style="background:#c94c4c"></i>病害</span>
+        <span><i style="background:#d97706"></i>虫害</span>
+        <span><i style="background:#3b82a6"></i>症状</span>
+        <span><i style="background:#7c5ca6"></i>环境诱因</span>
+        <span><i style="background:#2b8a6e"></i>防治措施</span>
+        <span><i style="background:#e85d04"></i>当前高亮路径</span>
+      </div>
+    </div>
+
+    <div class="card" id="compare-card" style="display:none;">
+      <div class="card-title"><span>同问题三模式实时对比</span></div>
+      <div class="compare-grid" id="compare-grid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">
+        <span>40 题基准集消融评测结果</span>
+        <span style="font-size:11.5px;color:#5c6e67;font-weight:400;">来源：results/benchmark_summary.json</span>
+      </div>
+      <table class="metrics-table" id="metrics-table">
+        <thead>
+          <tr>
+            <th>方法</th>
+            <th>路径实体召回</th>
+            <th>关键词命中</th>
+            <th>综合 F1</th>
+            <th>幻觉率 (↓)</th>
+            <th>低资源召回</th>
+            <th>平均耗时</th>
+          </tr>
+        </thead>
+        <tbody><tr><td colspan="7">正在加载评测结果...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+const TYPE_COLORS = {
+  "作物": "#1e5f47",
+  "病害": "#c94c4c",
+  "虫害": "#d97706",
+  "症状": "#3b82a6",
+  "环境诱因": "#7c5ca6",
+  "防治措施": "#2b8a6e",
+};
+const LAYER_X = {
+  "作物": 85,
+  "环境诱因": 225,
+  "虫害": 370,
+  "病害": 510,
+  "症状": 670,
+  "防治措施": 815,
+};
+
+let graphData = null;
+
+function setQ(q) {
+  document.getElementById("query-input").value = q;
+  runAsk();
+}
+
+function layoutNodes(nodes) {
+  const groups = {};
+  nodes.forEach(n => {
+    if (!groups[n.type]) groups[n.type] = [];
+    groups[n.type].push(n);
+  });
+  const pos = {};
+  Object.entries(groups).forEach(([t, list]) => {
+    const x = LAYER_X[t] || 450;
+    const step = 380 / (list.length + 1);
+    list.forEach((n, i) => {
+      pos[n.id] = { x, y: 30 + step * (i + 1) };
+    });
+  });
+  return pos;
+}
+
+function renderGraph(highlightNodes = [], highlightEdges = []) {
+  if (!graphData) return;
+  const svg = document.getElementById("graph-svg");
+  const pos = layoutNodes(graphData.nodes);
+  const hlNodeSet = new Set(highlightNodes);
+  const hlEdgeKey = new Set(highlightEdges.map(e => `${e.source}->${e.target}`));
+  const hasHL = hlNodeSet.size > 0;
+
+  let html = `<defs>
+    <marker id="arr" markerWidth="6" markerHeight="6" refX="14" refY="3" orient="auto">
+      <path d="M0,0 L6,3 L0,6 Z" fill="#b4c4bc" />
+    </marker>
+    <marker id="arr-hl" markerWidth="7" markerHeight="7" refX="14" refY="3.5" orient="auto">
+      <path d="M0,0 L7,3.5 L0,7 Z" fill="#e85d04" />
+    </marker>
+  </defs>`;
+
+  // Edges
+  graphData.edges.forEach(e => {
+    const p1 = pos[e.source], p2 = pos[e.target];
+    if (!p1 || !p2) return;
+    const isHL = hlEdgeKey.has(`${e.source}->${e.target}`) || hlEdgeKey.has(`${e.target}->${e.source}`);
+    const stroke = isHL ? "#e85d04" : "#c7d4cd";
+    const sw = isHL ? 2.8 : 1.05;
+    const op = isHL ? 0.96 : (hasHL ? 0.22 : 0.6);
+    const marker = isHL ? "url(#arr-hl)" : "url(#arr)";
+    html += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${stroke}" stroke-width="${sw}" opacity="${op}" marker-end="${marker}" />`;
+    if (isHL) {
+      const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2 - 4;
+      html += `<text x="${mx}" y="${my}" text-anchor="middle" font-size="9.5" fill="#c44500" font-weight="700">${e.relation}</text>`;
+    }
+  });
+
+  // Layer headers
+  Object.entries(LAYER_X).forEach(([t, x]) => {
+    html += `<text x="${x}" y="18" text-anchor="middle" font-size="11" font-weight="700" fill="${TYPE_COLORS[t]}">${t}</text>`;
+  });
+
+  // Nodes
+  graphData.nodes.forEach(n => {
+    const p = pos[n.id];
+    if (!p) return;
+    const isHL = hlNodeSet.has(n.id);
+    const color = isHL ? "#e85d04" : (TYPE_COLORS[n.type] || "#456");
+    const r = isHL ? 11.5 : 7.5;
+    const op = isHL ? 1.0 : (hasHL ? 0.34 : 0.95);
+    const label = n.name.length > 7 ? n.name.slice(0, 7) + "…" : n.name;
+    html += `<g opacity="${op}">
+      <circle cx="${p.x}" cy="${p.y}" r="${r}" fill="${color}" stroke="#fff" stroke-width="${isHL ? 2.4 : 1.4}" />
+      <text x="${p.x}" y="${p.y + (isHL ? -15 : -11)}" text-anchor="middle" font-size="${isHL ? 10.5 : 8.7}" font-weight="${isHL ? 700 : 500}" fill="${isHL ? '#9c3600' : '#263832'}">${label}</text>
+    </g>`;
+  });
+
+  svg.innerHTML = html;
+}
+
+async function loadGraph() {
+  const res = await fetch("/api/graph");
+  graphData = await res.json();
+  document.getElementById("stat-nodes").textContent = `实体: ${graphData.stats.num_entities}`;
+  document.getElementById("stat-edges").textContent = `三元组: ${graphData.stats.num_relations}`;
+  renderGraph();
+}
+
+async function loadEval() {
+  try {
+    const res = await fetch("/api/eval");
+    if (!res.ok) return;
+    const data = await res.json();
+    const tbody = document.querySelector("#metrics-table tbody");
+    const order = ["direct_baseline", "basic_rag", "astar_only", "mcts_only", "hybrid_calibrated"];
+    tbody.innerHTML = order.map(k => {
+      const m = data.summary[k];
+      const cls = k === "hybrid_calibrated" ? "highlight-row" : "";
+      return `<tr class="${cls}">
+        <td style="text-align:left">${m.label}</td>
+        <td>${(m.entity_recall*100).toFixed(1)}%</td>
+        <td>${(m.keyword_accuracy*100).toFixed(1)}%</td>
+        <td>${(m.composite_f1*100).toFixed(1)}%</td>
+        <td>${(m.hallucination_rate*100).toFixed(1)}%</td>
+        <td>${(m.low_resource_recall*100).toFixed(1)}%</td>
+        <td>${m.avg_latency_ms.toFixed(2)} ms</td>
+      </tr>`;
+    }).join("");
+  } catch (e) {}
+}
+
+async function runAsk() {
+  const q = document.getElementById("query-input").value.trim();
+  if (!q) return;
+  const mode = document.getElementById("mode-select").value;
+  document.getElementById("latency-tag").textContent = "推理中...";
+
+  const res = await fetch("/api/ask", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ query: q, mode, max_hops: 3, top_k: 5 }),
+  });
+  const data = await res.json();
+
+  document.getElementById("latency-tag").textContent = `耗时 ${data.latency_ms} ms`;
+  const box = document.getElementById("answer-box");
+  box.textContent = data.answer;
+  const guard = data.hallucination_guard;
+  box.className = "answer-box" + (guard.is_unsupported ? " danger" : "");
+
+  const gb = document.getElementById("guard-badge");
+  if (guard.is_unsupported) {
+    gb.textContent = "已拦截高风险幻觉";
+    gb.className = "badge";
+    gb.style.background = "#fde2e2";
+    gb.style.color = "#9c2222";
+  } else {
+    gb.textContent = `置信度 ${(guard.confidence*100).toFixed(0)}%`;
+    gb.className = "badge badge-hybrid";
+    gb.style.background = "";
+    gb.style.color = "";
+  }
+
+  document.getElementById("risk-label").textContent = `幻觉风险评分: ${(guard.risk_score*100).toFixed(1)}%`;
+  document.getElementById("conf-label").textContent = `证据置信度: ${(guard.confidence*100).toFixed(1)}%`;
+  const fill = document.getElementById("risk-fill");
+  fill.style.width = `${Math.min(100, guard.risk_score*100)}%`;
+  fill.style.background = guard.risk_score >= 0.58 ? "#c94c4c" : (guard.risk_score >= 0.35 ? "#d97706" : "#1e5f47");
+
+  document.getElementById("entity-chips").innerHTML = (data.linked_entities || []).map(e =>
+    `<span class="chip">${e.type}: ${e.name}${e.matched_term !== e.name ? ` (匹配"${e.matched_term}")` : ""}</span>`
+  ).join("");
+
+  document.getElementById("path-count").textContent = `${data.paths.length} 条`;
+  const plist = document.getElementById("path-list");
+  if (!data.paths.length) {
+    plist.innerHTML = `<div style="font-size:12.5px;color:#7a8a84;padding:10px 0;text-align:center;">未发现有效推理路径</div>`;
+  } else {
+    plist.innerHTML = data.paths.map((p, i) => {
+      const bcls = p.source === "hybrid" ? "badge-hybrid" : p.source === "astar" ? "badge-astar" : p.source === "mcts" ? "badge-mcts" : "badge-bm25";
+      return `<div class="path-item">
+        <div class="top-row">
+          <span class="badge ${bcls}">#${i+1} ${p.source.toUpperCase()} · ${p.hops}跳</span>
+          <span style="font-size:11.2px;color:#5c6e67;">校准分: <b>${p.calibrated_score.toFixed(3)}</b></span>
+        </div>
+        <div class="path-text">${p.text}</div>
+      </div>`;
+    }).join("");
+  }
+
+  renderGraph(data.highlight.nodes, data.highlight.edges);
+}
+
+async function runCompare() {
+  const q = document.getElementById("query-input").value.trim();
+  if (!q) return;
+  const res = await fetch("/api/compare", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({ query: q, max_hops: 3 }),
+  });
+  const data = await res.json();
+  const card = document.getElementById("compare-card");
+  card.style.display = "block";
+  const cols = [
+    ["无图谱直答基线", data.direct_baseline],
+    ["Basic RAG (BM25单跳)", data.basic_rag],
+    ["本文方法 (混合+校准)", data.hybrid_calibrated],
+  ];
+  document.getElementById("compare-grid").innerHTML = cols.map(([title, item]) => `
+    <div class="compare-col">
+      <h4>${title} <span style="font-weight:400;color:#687a73">(${item.latency_ms}ms)</span></h4>
+      <pre>${item.answer}</pre>
+    </div>
+  `).join("");
+  renderGraph(data.hybrid_calibrated.highlight.nodes, data.hybrid_calibrated.highlight.edges);
+}
+
+loadGraph();
+loadEval();
+</script>
+</body>
+</html>

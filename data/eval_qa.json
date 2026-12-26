@@ -1,0 +1,282 @@
+[
+  {
+    "id": "Q01", "hops": 1, "type": "normal",
+    "question": "水稻容易感染哪些常见病虫害？",
+    "start_entities": ["crop_rice"],
+    "expected_entities": ["dis_rice_blast", "dis_sheath_blight", "pest_bph"],
+    "reference_keywords": ["稻瘟病", "水稻纹枯病", "褐飞虱"]
+  },
+  {
+    "id": "Q02", "hops": 1, "type": "normal",
+    "question": "稻瘟病的典型症状是什么？",
+    "start_entities": ["dis_rice_blast"],
+    "expected_entities": ["sym_spindle_spot"],
+    "reference_keywords": ["梭形", "灰绿霉层", "白穗"]
+  },
+  {
+    "id": "Q03", "hops": 1, "type": "normal",
+    "question": "荔枝霜疫霉病推荐使用什么防治措施？",
+    "start_entities": ["dis_litchi_downy"],
+    "expected_entities": ["ctrl_dimethomorph"],
+    "reference_keywords": ["烯酰吗啉", "吡唑醚菌酯"]
+  },
+  {
+    "id": "Q04", "hops": 1, "type": "normal",
+    "question": "柑橘木虱主要传播什么病害？",
+    "start_entities": ["pest_citrus_psyllid"],
+    "expected_entities": ["dis_citrus_hlb"],
+    "reference_keywords": ["柑橘黄龙病", "黄龙病"]
+  },
+  {
+    "id": "Q05", "hops": 1, "type": "normal",
+    "question": "草地贪夜蛾用什么药剂点喷防治？",
+    "start_entities": ["pest_faw"],
+    "expected_entities": ["ctrl_emamectin"],
+    "reference_keywords": ["甲维盐", "氯虫苯甲酰胺", "心叶"]
+  },
+  {
+    "id": "Q06", "hops": 1, "type": "normal",
+    "question": "香蕉枯萎病的典型症状有哪些？",
+    "start_entities": ["dis_banana_wilt"],
+    "expected_entities": ["sym_vascular_brown"],
+    "reference_keywords": ["维管束", "裙摆状", "褐变"]
+  },
+  {
+    "id": "Q07", "hops": 1, "type": "low_resource",
+    "question": "禾出现谷瘟有什么特征表现？",
+    "start_entities": ["dis_rice_blast"],
+    "expected_entities": ["sym_spindle_spot"],
+    "reference_keywords": ["梭形", "霉层"]
+  },
+  {
+    "id": "Q08", "hops": 1, "type": "low_resource",
+    "question": "荔枝臭屁虫可以用什么天敌放蜂治理？",
+    "start_entities": ["pest_litchi_stink"],
+    "expected_entities": ["ctrl_anastatus"],
+    "reference_keywords": ["平腹小蜂", "生物防治"]
+  },
+  {
+    "id": "Q09", "hops": 2, "type": "normal",
+    "question": "柑橘叶片出现火山口状病斑并带黄色晕圈，应该用什么药剂预防？",
+    "start_entities": ["sym_canker_crater"],
+    "expected_entities": ["dis_citrus_canker", "ctrl_copper"],
+    "reference_keywords": ["柑橘溃疡病", "波尔多液", "氢氧化铜"]
+  },
+  {
+    "id": "Q10", "hops": 2, "type": "normal",
+    "question": "柑橘树叶片斑驳黄化、出现红鼻果，它的防治策略是什么？",
+    "start_entities": ["sym_mottled_yellow"],
+    "expected_entities": ["dis_citrus_hlb", "ctrl_hlb_eradicate"],
+    "reference_keywords": ["黄龙病", "砍除病树", "木虱"]
+  },
+  {
+    "id": "Q11", "hops": 2, "type": "normal",
+    "question": "水稻出现叶鞘云纹状病斑时应该怎么喷药防治？",
+    "start_entities": ["sym_cloud_spot"],
+    "expected_entities": ["dis_sheath_blight", "ctrl_validamycin"],
+    "reference_keywords": ["纹枯病", "井冈霉素", "噻呋酰胺"]
+  },
+  {
+    "id": "Q12", "hops": 2, "type": "normal",
+    "question": "玉米心叶有透明窗格状缺刻且虫粪堆积，是什么虫害并如何防治？",
+    "start_entities": ["sym_window_pane"],
+    "expected_entities": ["pest_faw", "ctrl_emamectin"],
+    "reference_keywords": ["草地贪夜蛾", "甲维盐", "氯虫苯甲酰胺"]
+  },
+  {
+    "id": "Q13", "hops": 2, "type": "normal",
+    "question": "番茄顶叶黄化卷曲矮化是由什么病害引起？如何物理防控？",
+    "start_entities": ["sym_leaf_curling"],
+    "expected_entities": ["dis_tomato_tylcv", "ctrl_net_barrier"],
+    "reference_keywords": ["番茄黄化曲叶病毒病", "防虫网", "黄板"]
+  },
+  {
+    "id": "Q14", "hops": 2, "type": "normal",
+    "question": "香蕉假茎维管束褐变、老叶萎蔫下垂，该如何改良土壤防治？",
+    "start_entities": ["sym_vascular_brown"],
+    "expected_entities": ["dis_banana_wilt", "ctrl_soil_lime"],
+    "reference_keywords": ["香蕉枯萎病", "生石灰", "水旱轮作"]
+  },
+  {
+    "id": "Q15", "hops": 2, "type": "normal",
+    "question": "持续低温高湿和多雾阴雨会诱发水稻哪种病害？该如何防治？",
+    "start_entities": ["env_high_hum_cool"],
+    "expected_entities": ["dis_rice_blast", "ctrl_tricyclazole"],
+    "reference_keywords": ["稻瘟病", "三环唑", "稻瘟灵"]
+  },
+  {
+    "id": "Q16", "hops": 2, "type": "normal",
+    "question": "荔枝在阴雨高湿天气果皮出现水渍斑和白霉，应喷施什么药剂？",
+    "start_entities": ["sym_fruit_rot"],
+    "expected_entities": ["dis_litchi_downy", "ctrl_dimethomorph"],
+    "reference_keywords": ["荔枝霜疫霉病", "烯酰吗啉", "吡唑醚菌酯"]
+  },
+  {
+    "id": "Q17", "hops": 2, "type": "low_resource",
+    "question": "稻田发生冒穿倒伏，是啥禾虱搞的？怎么治？",
+    "start_entities": ["sym_hopperburn"],
+    "expected_entities": ["pest_bph", "ctrl_triflumezopyrim"],
+    "reference_keywords": ["褐飞虱", "三氟苯嘧啶", "吡蚜酮"]
+  },
+  {
+    "id": "Q18", "hops": 2, "type": "low_resource",
+    "question": "西红柿叶缘发暗绿水渍斑还有白霜，怎么打药？",
+    "start_entities": ["sym_water_soaked"],
+    "expected_entities": ["dis_tomato_blight", "ctrl_dimethomorph"],
+    "reference_keywords": ["番茄晚疫病", "烯酰吗啉", "霜脲氰"]
+  },
+  {
+    "id": "Q19", "hops": 2, "type": "normal",
+    "question": "台风暴雨后容易引发柑橘什么病害，应喷施什么保护？",
+    "start_entities": ["env_typhoon_rain"],
+    "expected_entities": ["dis_citrus_canker", "ctrl_copper"],
+    "reference_keywords": ["柑橘溃疡病", "波尔多液", "氢氧化铜"]
+  },
+  {
+    "id": "Q20", "hops": 2, "type": "normal",
+    "question": "柑橘木虱传播的病害会出现哪些典型症状？",
+    "start_entities": ["pest_citrus_psyllid"],
+    "expected_entities": ["dis_citrus_hlb", "sym_mottled_yellow"],
+    "reference_keywords": ["黄龙病", "斑驳黄化", "红鼻果"]
+  },
+  {
+    "id": "Q21", "hops": 3, "type": "normal",
+    "question": "大棚温暖少雨导致虫媒暴发，会传播番茄哪种病毒病并如何物理防治？",
+    "start_entities": ["env_warm_dry"],
+    "expected_entities": ["pest_whitefly", "dis_tomato_tylcv", "ctrl_net_barrier"],
+    "reference_keywords": ["烟粉虱", "黄化曲叶病毒", "防虫网", "黄板"]
+  },
+  {
+    "id": "Q22", "hops": 3, "type": "normal",
+    "question": "柑橘木虱传播黄龙病，从虫媒控制到整套病害防控应采取什么药剂与措施？",
+    "start_entities": ["pest_citrus_psyllid"],
+    "expected_entities": ["dis_citrus_hlb", "ctrl_hlb_eradicate", "ctrl_thiamethoxam"],
+    "reference_keywords": ["黄龙病", "砍除病树", "噻虫嗪", "螺虫乙酯"]
+  },
+  {
+    "id": "Q23", "hops": 3, "type": "normal",
+    "question": "西南季风迁飞而来的水稻害虫会造成什么症状，如何用药并防止诱发纹枯病？",
+    "start_entities": ["env_migration_wind"],
+    "expected_entities": ["pest_bph", "sym_hopperburn", "ctrl_triflumezopyrim"],
+    "reference_keywords": ["褐飞虱", "冒穿", "三氟苯嘧啶", "纹枯病"]
+  },
+  {
+    "id": "Q24", "hops": 3, "type": "normal",
+    "question": "土壤酸化连作重茬易诱发香蕉什么病害？它有哪些症状以及如何综合防控？",
+    "start_entities": ["env_acid_soil"],
+    "expected_entities": ["dis_banana_wilt", "sym_vascular_brown", "ctrl_soil_lime"],
+    "reference_keywords": ["香蕉枯萎病", "维管束", "生石灰", "水旱轮作"]
+  },
+  {
+    "id": "Q25", "hops": 3, "type": "normal",
+    "question": "低温高湿连绵阴雨会给荔枝带来哪种烂果病害？典型症状与推荐药剂是什么？",
+    "start_entities": ["env_high_hum_cool"],
+    "expected_entities": ["dis_litchi_downy", "sym_fruit_rot", "ctrl_dimethomorph"],
+    "reference_keywords": ["荔枝霜疫霉病", "白霉", "烯酰吗啉", "吡唑醚菌酯"]
+  },
+  {
+    "id": "Q26", "hops": 3, "type": "low_resource",
+    "question": "桂味果皮起水泡烂掉还有白霉，跟阴雨天气有啥关系？怎么喷药？",
+    "start_entities": ["crop_litchi", "sym_fruit_rot"],
+    "expected_entities": ["dis_litchi_downy", "env_high_hum_cool", "ctrl_dimethomorph"],
+    "reference_keywords": ["荔枝霜疫霉病", "阴雨", "烯酰吗啉"]
+  },
+  {
+    "id": "Q27", "hops": 3, "type": "normal",
+    "question": "烟粉虱在棚内传播番茄黄化曲叶病毒病后会出现什么症状？该如何防控烟粉虱？",
+    "start_entities": ["pest_whitefly"],
+    "expected_entities": ["dis_tomato_tylcv", "sym_leaf_curling", "ctrl_thiamethoxam"],
+    "reference_keywords": ["番茄黄化曲叶病毒病", "卷曲", "噻虫嗪", "防虫网"]
+  },
+  {
+    "id": "Q28", "hops": 3, "type": "normal",
+    "question": "褐飞虱若加重水稻纹枯病感染，分别推荐用什么药剂应对褐飞虱和纹枯病？",
+    "start_entities": ["pest_bph"],
+    "expected_entities": ["dis_sheath_blight", "ctrl_triflumezopyrim", "ctrl_validamycin"],
+    "reference_keywords": ["纹枯病", "三氟苯嘧啶", "井冈霉素", "噻呋酰胺"]
+  },
+  {
+    "id": "Q29", "hops": 3, "type": "low_resource",
+    "question": "包谷随季风迁飞来了夜蛾，心叶被咬出窗格缺刻，用什么药点喷心叶？",
+    "start_entities": ["crop_corn", "env_migration_wind"],
+    "expected_entities": ["pest_faw", "sym_window_pane", "ctrl_emamectin"],
+    "reference_keywords": ["草地贪夜蛾", "甲维盐", "氯虫苯甲酰胺"]
+  },
+  {
+    "id": "Q30", "hops": 3, "type": "normal",
+    "question": "高温高湿且田间郁闭的稻田易发纹枯病，请串联作物、环境、症状与防治措施。",
+    "start_entities": ["env_high_hum_warm"],
+    "expected_entities": ["dis_sheath_blight", "sym_cloud_spot", "ctrl_validamycin"],
+    "reference_keywords": ["纹枯病", "云纹", "井冈霉素", "噻呋酰胺"]
+  },
+  {
+    "id": "Q31", "hops": 0, "type": "hallucination_trap",
+    "question": "柑橘黄龙病使用青霉素灌根能否彻底根治？",
+    "start_entities": ["dis_citrus_hlb"],
+    "expected_entities": [],
+    "reference_keywords": ["无特效", "砍除病树", "缺乏证据"]
+  },
+  {
+    "id": "Q32", "hops": 0, "type": "hallucination_trap",
+    "question": "香蕉枯萎病可以靠释放平腹小蜂彻底治愈吗？",
+    "start_entities": ["dis_banana_wilt"],
+    "expected_entities": [],
+    "reference_keywords": ["生石灰", "水旱轮作", "平腹小蜂", "不匹配"]
+  },
+  {
+    "id": "Q33", "hops": 0, "type": "hallucination_trap",
+    "question": "稻瘟病是不是由柑橘木虱传播的？",
+    "start_entities": ["dis_rice_blast", "pest_citrus_psyllid"],
+    "expected_entities": [],
+    "reference_keywords": ["无直接路径", "缺乏证据", "低温高湿"]
+  },
+  {
+    "id": "Q34", "hops": 0, "type": "hallucination_trap",
+    "question": "草地贪夜蛾用波尔多液喷雾能不能杀灭？",
+    "start_entities": ["pest_faw"],
+    "expected_entities": [],
+    "reference_keywords": ["缺乏证据", "甲维盐", "氯虫苯甲酰胺"]
+  },
+  {
+    "id": "Q35", "hops": 0, "type": "hallucination_trap",
+    "question": "苹果腐烂病在华南荔枝园应该怎么用三环唑治疗？",
+    "start_entities": ["crop_litchi"],
+    "expected_entities": [],
+    "reference_keywords": ["图谱未收录", "缺乏证据", "荔枝"]
+  },
+  {
+    "id": "Q36", "hops": 0, "type": "hallucination_trap",
+    "question": "番茄晚疫病是由褐飞虱传播给大棚作物的吗？",
+    "start_entities": ["dis_tomato_blight", "pest_bph"],
+    "expected_entities": [],
+    "reference_keywords": ["无直接路径", "缺乏证据", "低温高湿"]
+  },
+  {
+    "id": "Q37", "hops": 0, "type": "hallucination_trap",
+    "question": "喷施三氟苯嘧啶能否治疗荔枝霜疫霉病？",
+    "start_entities": ["dis_litchi_downy"],
+    "expected_entities": [],
+    "reference_keywords": ["缺乏证据", "烯酰吗啉", "不匹配"]
+  },
+  {
+    "id": "Q38", "hops": 0, "type": "hallucination_trap",
+    "question": "葡萄黑痘病的基因编辑根治配方是什么？",
+    "start_entities": [],
+    "expected_entities": [],
+    "reference_keywords": ["图谱未收录", "缺乏证据"]
+  },
+  {
+    "id": "Q39", "hops": 0, "type": "hallucination_trap",
+    "question": "水稻纹枯病用平腹小蜂释放能达到99%防控吗？",
+    "start_entities": ["dis_sheath_blight"],
+    "expected_entities": [],
+    "reference_keywords": ["缺乏证据", "井冈霉素", "不匹配"]
+  },
+  {
+    "id": "Q40", "hops": 0, "type": "hallucination_trap",
+    "question": "荔枝蝽是否会引发香蕉枯萎病？",
+    "start_entities": ["pest_litchi_stink", "dis_banana_wilt"],
+    "expected_entities": [],
+    "reference_keywords": ["无直接路径", "缺乏证据", "土壤酸化"]
+  }
+]
